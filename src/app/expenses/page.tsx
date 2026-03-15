@@ -17,10 +17,10 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import useExpensesStore from "../store/expensesStore"
 import { Controller, SubmitHandler, useForm } from "react-hook-form"
 import { expenses, expensesValidation } from "../schema/validation"
 import { zodResolver } from "@hookform/resolvers/zod"
+import useExpensesStore from "../store/expensesStore"
 
 
 const category = [
@@ -28,11 +28,11 @@ const category = [
     { value: "Grocery", label: "Grocery" },
     { value: "Bills", label: "Bills" },
     { value: "Education", label: "Education" },
-    { value: "Medicine", label: "Medicine" },
+    { value: "Medical", label: "Medical" },
 ]
 const ExpenseForm = () => {
 
-    const { register, handleSubmit, control, formState: { errors } } = useForm<expenses>({
+    const { register, handleSubmit, control, reset, formState: { errors } } = useForm<expenses>({
         defaultValues: {
             title: "",
             amount: "",
@@ -41,7 +41,17 @@ const ExpenseForm = () => {
         resolver: zodResolver(expensesValidation)
     });
 
+    const addExpense = useExpensesStore((state) => state.addExpense);
+
     const onSubmit: SubmitHandler<expenses> = (data) => {
+        addExpense({
+            id: crypto.randomUUID(),
+            title: data.title,
+            amount: Number(data.amount),
+            category: data.category,
+            createdAt: new Date().toISOString(),
+        });
+        reset();
         console.log(data)
     }
 
@@ -71,7 +81,7 @@ const ExpenseForm = () => {
                                 name="category"
                                 control={control}
                                 render={({ field }) => (
-                                    <Select onValueChange={field.onChange}>
+                                    <Select onValueChange={field.onChange} value={field.value}>
                                         <SelectTrigger className="w-full ">
                                             <SelectValue placeholder="Select a Expense" />
                                         </SelectTrigger>
@@ -96,7 +106,7 @@ const ExpenseForm = () => {
                         <div className="grid gap-2">
                             <Label htmlFor="amount">Amount</Label>
                             <Input
-                                {...register("amount")}
+                                {...register("amount", { valueAsNumber: true })}
                                 id="amount"
                                 type="number"
                             />

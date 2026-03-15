@@ -1,4 +1,5 @@
 import ExpenseForm from "./expenses/page";
+import { ExpensesTable } from "./expensestable/page";
 
 
 export default function Home() {
@@ -19,10 +20,7 @@ export default function Home() {
 
           {/* Expense Table */}
           <div className="bg-white rounded-xl shadow p-4">
-            <h2 className="text-xl font-semibold mb-4">
-              Expense List
-            </h2>
-            ExpenseTable
+            <ExpensesTable />
           </div>
 
         </div>
